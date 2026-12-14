@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Satranç Analiz</title>
 <meta name="claude:search" content="Telefonda çalışan bir satranç maç analizi uygulaması. chess.com maçlarını PGN dosyası ya da yapıştırma ile yükler, Stockfish motoruyla her hamleyi değerlendirir, isabet yüzdesi, hamle sınıfları, avantaj grafiği, serbest analiz tahtası, hatalardan bulmaca ve istatistik gösterir. Game review, oyun incelemesi, satranç analiz tahtası benzeri.">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2463c9">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f5f5f3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f3,#121212);--card:light-dark(#ffffff,#1c1c1c);--ink:light-dark(#191919,#ececec);--mute:light-dark(#62625e,#a2a29c);--line:light-dark(#e2e2dc,#2c2c2a);--acc:light-dark(#2463c9,#6ea2ff);--soft:light-dark(#eef2fa,#1d2533)}
@@ -383,7 +383,7 @@ label{display:block;margin-bottom:10px}label select{margin-left:6px}.chk{display
 .gacc{display:flex;flex-direction:column;align-items:flex-end;font-size:17px}
 </style>
 <section id="v-games" class="view">
-  <div class="intro"><h2>Maçlarını analiz et</h2><p>chess.com maçların kullanıcı adınla gelir; Stockfish 18 telefonunda her hamleyi değerlendirir. Analiz ve bulmacalar internet olmadan da çalışır.</p></div>
+  <div class="intro"><h2>Maçlarını analiz et</h2><p>chess.com maçların kullanıcı adınla gelir; Stockfish 18 telefonunda her hamleyi değerlendirir. Analiz, bulmacalar ve eğitmenli bot maçları internet olmadan da çalışır.</p></div>
   <div class="g2">
     <div class="card">
       <h3 class="step">1 · chess.com kullanıcı adın</h3>
@@ -440,6 +440,12 @@ label{display:block;margin-bottom:10px}label select{margin-left:6px}.chk{display
 .mvb{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--ink);font:500 15px/1 inherit;cursor:pointer;text-align:left}
 .mvb.on{background:var(--soft);color:var(--acc);font-weight:700}.dt{width:9px;height:9px;border-radius:50%;flex:none}
 .lines{display:grid;gap:6px;margin:10px 0}.line{display:flex;gap:10px;align-items:baseline;text-align:left;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:14px/1.4 inherit;cursor:pointer}.line .ev{font-weight:700;min-width:46px}
+.bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bot{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:14px/1.3 inherit;cursor:pointer;min-height:56px}.bot.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.coach ul{margin:6px 0 0;padding-left:20px}.coach li{margin:4px 0}.card .coach{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.coach h3{margin-bottom:4px}
+.pmoves{margin:0;line-height:1.8}
 .pzmsg{font-size:17px;margin:10px 0 12px}.pzmsg.ok{color:#3f8f2e;font-weight:700}.pzmsg.no{color:#c9453a;font-weight:700}
 </style>
 <section id="v-board" class="view" hidden>
@@ -462,13 +468,14 @@ label{display:block;margin-bottom:10px}label select{margin-left:6px}.chk{display
 </main>
 
 <style>
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #nav button{height:60px;border:0;background:none;color:var(--mute);font:600 12px/1.2 inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 #nav button.on{color:var(--acc)}#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <nav id="nav">
   <button data-v="games" class="on"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Maçlar</button>
   <button data-v="board"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>İnceleme</button>
+  <button data-v="play"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M9 21h6M8 21c0-4 2-7 4-9 2 2 4 5 4 9M10 12h4"/></svg>Oyna</button>
   <button data-v="puzzle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Bulmaca</button>
   <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>İstatistik</button>
 </nav>
